@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="フリマ利益くん">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>フリマ利益くん</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f3f5f9}
+*{box-sizing:border-box}body{margin:0;padding:0 0 28px}header{background:#172554;color:#fff;padding:24px 18px 20px;border-radius:0 0 22px 22px}
+h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:12px}
+main{max-width:620px;margin:auto;padding:14px}
+.tabs{display:flex;gap:7px;margin:2px 0 14px}.tab{flex:1;border:1px solid #d7dce5;background:#fff;border-radius:12px;padding:11px 5px;font-weight:700;color:#334155}.tab.active{background:#172554;color:#fff;border-color:#172554}
+.card{background:#fff;border:1px solid #e5e9f0;border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #17255408}
+h2{font-size:15px;margin:0 0 13px}.field{margin:11px 0}.field label{display:block;font-size:12px;color:#526078;margin-bottom:5px;font-weight:650}
+input,select{width:100%;padding:12px;border:1px solid #d8deea;border-radius:10px;background:#fff;font-size:16px;color:#172033}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{background:#eef2ff;border-radius:14px;padding:15px;margin:12px 0}.profit{font-size:30px;font-weight:800;color:#166534}.negative{color:#b91c1c}.muted{font-size:11px;color:#64748b}.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px dashed #e2e8f0}.line:last-child{border:0}
+button{border:0;border-radius:11px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer}.primary{background:#172554;color:#fff;width:100%;margin-top:8px}.secondary{background:#e8edf7;color:#172554}.danger{background:#fee2e2;color:#991b1b}.actions{display:flex;gap:8px}.actions button{flex:1}.hidden{display:none!important}.history-item{border:1px solid #e5e9f0;border-radius:12px;padding:12px;margin:8px 0}.history-item strong{display:block}.history-item .meta{font-size:11px;color:#64748b;margin:4px 0}.history-item .amount{font-weight:800;color:#166534}.small{font-size:11px;color:#64748b}
+</style>
+</head>
+<body>
+<header><h1>フリマ利益くん</h1><p>仕入れから販売まで、利益をかんたん管理</p></header>
+<main>
+<div class="tabs"><button class="tab active" data-tab="calc">利益計算</button><button class="tab" data-tab="history">取引履歴</button><button class="tab" data-tab="settings">手数料設定</button></div>
+<section id="calc">
+<div class="card">
+<h2>商品・販売情報</h2>
+<div class="field"><label>商品名（任意）</label><input id="product" placeholder="例：MacBook Air M4"></div>
+<div class="grid">
+<div class="field"><label>販売先</label><select id="market"><option value="yahoo">Yahoo!フリマ</option><option value="mercari">メルカリ</option><option value="rakuma">ラクマ</option><option value="other">その他</option></select></div>
+<div class="field"><label>販売価格（円）</label><input id="price" type="number" min="0" inputmode="numeric" placeholder="例：50000"></div>
+<div class="field"><label>仕入れ価格（円）</label><input id="cost" type="number" min="0" inputmode="numeric" placeholder="例：35000"></div>
+<div class="field"><label>手数料（％）</label><input id="fee" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="5"></div>
+</div>
+</div>
+<div class="card">
+<h2>送料・その他経費</h2>
+<div class="field"><label>配送方法（目安送料・金額は編集可能）</label><select id="shippingMethod"><option value="0">送料を手入力</option><option value="210">ゆうパケットポスト mini（210円・目安）</option><option value="230">ゆうパケットポスト（230円・目安）</option><option value="450">宅急便コンパクト（450円・目安）</option><option value="750">宅急便 60サイズ（750円・目安）</option><option value="850">宅急便 80サイズ（850円・目安）</option><option value="1050">宅急便 100サイズ（1,050円・目安）</option><option value="custom">その他・金額を入力</option></select></div>
+<div class="grid">
+<div class="field"><label>送料（円）</label><input id="shipping" type="number" min="0" inputmode="numeric" value="0"></div>
+<div class="field"><label>その他経費（円）</label><input id="other" type="number" min="0" inputmode="numeric" value="0"></div>
+</div>
+<div class="small">配送方法の金額は初期目安です。サイズ・サービス・契約条件で変わるため、実際の送料を確認して入力してください。</div>
+</div>
+<div class="card">
+<h2>計算結果</h2>
+<div class="result"><div class="muted">予想利益</div><div id="profit" class="profit">0 円</div><div id="margin" class="muted">利益率 0.0%</div></div>
+<div class="line"><span>販売価格</span><b id="rPrice">0円</b></div>
+<div class="line"><span>販売手数料</span><b id="rFee">0円</b></div>
+<div class="line"><span>仕入れ価格</span><b id="rCost">0円</b></div>
+<div class="line"><span>送料</span><b id="rShipping">0円</b></div>
+<div class="line"><span>その他経費</span><b id="rOther">0円</b></div>
+<div class="line"><span>損益分岐の販売価格（概算）</span><b id="breakEven">0円</b></div>
+<button class="primary" id="save">この取引を履歴に保存</button>
+</div>
+</section>
+<section id="history" class="hidden">
+<div class="card"><h2>取引履歴</h2><div class="result"><div class="muted">保存した取引の累計利益</div><div id="total" class="profit">0 円</div><div id="count" class="muted">0件</div></div><div id="historyList"></div><button class="danger" id="clear">履歴をすべて削除</button></div>
+</section>
+<section id="settings" class="hidden">
+<div class="card"><h2>販売手数料の初期値</h2><p class="small">各サービスの手数料は変更される場合があります。ご自身のアカウントに表示される料率に合わせて設定してください。</p>
+<div class="field"><label>Yahoo!フリマ（％）</label><input id="setYahoo" type="number" step="0.1" min="0" max="100"></div>
+<div class="field"><label>メルカリ（％）</label><input id="setMercari" type="number" step="0.1" min="0" max="100"></div>
+<div class="field"><label>ラクマ（％）</label><input id="setRakuma" type="number" step="0.1" min="0" max="100"></div>
+<div class="field"><label>その他（％）</label><input id="setOther" type="number" step="0.1" min="0" max="100"></div>
+<button class="primary" id="saveSettings">手数料設定を保存</button>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), yen=n=>Math.round(n||0).toLocaleString('ja-JP')+'円';
+const defaults={yahoo:5,mercari:10,rakuma:10,other:0};
+let rates=JSON.parse(localStorage.getItem('fm_rates')||'null')||defaults;
+let records=JSON.parse(localStorage.getItem('fm_records')||'[]');
+function activeRate(){return rates[$('market').value]??0}
+function calculate(){
+ const p=Number($('price').value)||0,c=Number($('cost').value)||0,f=Number($('fee').value)||0,s=Number($('shipping').value)||0,o=Number($('other').value)||0;
+ const fee=p*f/100,profit=p-fee-c-s-o,be=(1-f/100)>0?(c+s+o)/(1-f/100):0;
+ $('profit').textContent=yen(profit);$('profit').className='profit'+(profit<0?' negative':'');
+ $('margin').textContent='利益率 '+(p?((profit/p)*100).toFixed(1):'0.0')+'%';
+ $('rPrice').textContent=yen(p);$('rFee').textContent=yen(fee);$('rCost').textContent=yen(c);$('rShipping').textContent=yen(s);$('rOther').textContent=yen(o);$('breakEven').textContent=yen(Math.ceil(be));
+ return {product:$('product').value||'商品名未入力',market:$('market').value,price:p,cost:c,feeRate:f,fee:Math.round(fee),shipping:s,other:o,profit:Math.round(profit),margin:p?profit/p*100:0,date:new Date().toLocaleDateString('ja-JP')};
+}
+$('market').addEventListener('change',()=>{$('fee').value=activeRate();calculate()});
+['price','cost','fee','shipping','other'].forEach(id=>$(id).addEventListener('input',calculate));
+$('shippingMethod').addEventListener('change',()=>{const v=$('shippingMethod').value;if(v!=='custom'&&v!=='0')$('shipping').value=v;else if(v==='0')$('shipping').value=0;calculate()});
+$('save').onclick=()=>{const r=calculate();if(r.price<=0){alert('販売価格を入力してください。');return}records.unshift(r);localStorage.setItem('fm_records',JSON.stringify(records));renderHistory();alert('取引履歴に保存しました！')};
+function renderHistory(){
+ $('total').textContent=yen(records.reduce((a,r)=>a+r.profit,0));$('count').textContent=records.length+'件の取引';
+ $('historyList').innerHTML=records.length?records.map((r,i)=>`<div class="history-item"><strong>${escapeHtml(r.product)}</strong><div class="meta">${r.date} ・ ${marketName(r.market)} ・ 販売 ${yen(r.price)}</div><div class="amount ${r.profit<0?'negative':''}">${r.profit<0?'−':''}${yen(Math.abs(r.profit))} <span class="small">利益</span></div><div class="actions" style="margin-top:8px"><button class="secondary" onclick="loadRecord(${i})">再計算</button><button class="danger" onclick="deleteRecord(${i})">削除</button></div></div>`).join(''):'<p class="small">まだ履歴はありません。計算結果を保存すると、ここに表示されます。</p>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function marketName(m){return {yahoo:'Yahoo!フリマ',mercari:'メルカリ',rakuma:'ラクマ',other:'その他'}[m]||m}
+window.loadRecord=i=>{const r=records[i];$('product').value=r.product;$('market').value=r.market;$('price').value=r.price;$('cost').value=r.cost;$('fee').value=r.feeRate;$('shipping').value=r.shipping;$('other').value=r.other;calculate();showTab('calc')};
+window.deleteRecord=i=>{if(confirm('この履歴を削除しますか？')){records.splice(i,1);localStorage.setItem('fm_records',JSON.stringify(records));renderHistory()}};
+$('clear').onclick=()=>{if(confirm('すべての取引履歴を削除します。よろしいですか？')){records=[];localStorage.setItem('fm_records','[]');renderHistory()}};
+function showTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['calc','history','settings'].forEach(t=>$(t).classList.toggle('hidden',t!==tab));if(tab==='history')renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function fillSettings(){$('setYahoo').value=rates.yahoo;$('setMercari').value=rates.mercari;$('setRakuma').value=rates.rakuma;$('setOther').value=rates.other}
+$('saveSettings').onclick=()=>{rates={yahoo:Number($('setYahoo').value)||0,mercari:Number($('setMercari').value)||0,rakuma:Number($('setRakuma').value)||0,other:Number($('setOther').value)||0};localStorage.setItem('fm_rates',JSON.stringify(rates));$('fee').value=activeRate();calculate();alert('手数料設定を保存しました。')};
+$('market').value='yahoo';$('fee').value=rates.yahoo;fillSettings();renderHistory();calculate();
+</script>
+<script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>
+</body></html>

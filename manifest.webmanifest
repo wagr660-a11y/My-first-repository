@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "フリマ利益くん",
+  "short_name": "利益くん",
+  "description": "Yahoo!フリマ・メルカリ・ラクマの利益計算と取引履歴管理",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f9",
+  "theme_color": "#172554",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
